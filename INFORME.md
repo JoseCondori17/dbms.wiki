@@ -12,20 +12,6 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
 ### B+Tree
 ### Estructura General
 
-| Elemento                         | Detalle                                                                                                                                                 |
-|----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Estructura del catálogo**      | El catálogo global (`GlobalCatalog`) contiene una lista de bases de datos, la versión del sistema y la fecha de creación. Se guarda en disco.         |
-| **Persistencia**                 | El catálogo se guarda y carga automáticamente en el archivo `system/catalog.dat` usando `FileManager` (lectura/escritura binaria con pickle/json).      |
-| **Gestión jerárquica**           | Soporta jerarquía de objetos: `Database → Schema → Table → Column/Index`. Cada entidad tiene su propio archivo de metadatos.                          |
-| **Creación física de entidades** | Al crear una base de datos, esquema o tabla, se crean también los directorios y archivos correspondientes en disco mediante `PathBuilder` y `FileManager`. |
-| **Metadatos de tablas**          | Las tablas se almacenan con atributos como número de registros, número de páginas, tamaño de página, columnas e índices.                              |
-| **Soporte para índices**         | En `create_index()`, se registra el índice en el catálogo de la tabla y se crea físicamente su archivo. Soporta varios tipos (Extendible Hashing, B+ Tree, etc.). |
-| **Tipo de índice asociado**      | Se determina dinámicamente con la función `callbacks_index()`, que devuelve la clase Python del índice apropiado según `IndexType`.                    |
-| **Serialización de datos**       | Usa `asdict()` para convertir objetos a diccionarios antes de guardarlos. Las fechas (`datetime`) se transforman a `ISO 8601`.                         |
-| **Control de existencia**        | Antes de crear archivos o directorios, se verifica su existencia para evitar errores.                                                                  |
-| **Identificadores únicos**       | Se generan automáticamente para base de datos, esquemas, tablas e índices, garantizando unicidad por contexto.                                        |
-| **Modularidad**                  | El código está desacoplado por responsabilidad: `PathBuilder`, `FileManager`, `Schema`, `Table`, `Index` y el propio `CatalogManager`.                |
-| **Compatibilidad futura**        | La inclusión de `version` y `created_at` en `GlobalCatalog` permite planificar actualizaciones o migraciones.                                          |
 
 *Creo que faltan estas funciones *
 
@@ -172,3 +158,43 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 ## Explicación parse SQL
 
 Parser_sql está construido sobre la librería sqlglot, una herramienta robusta que permite parsear queries SQL en árboles de sintaxis abstracta (AST). Este parser personalizado permite interpretar y extraer componentes estructurales de sentencias SQL, como el nombre de tablas, columnas, tipos de datos, valores, catálogos, esquemas, índices, etc.
+
+
+### Estructura
+
+| Elemento                     | Descripción técnica                                                                                                                                      |
+|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Librería base**           | Se utiliza `sqlglot` con el dialecto PostgreSQL para generar árboles de sintaxis abstracta a partir de sentencias SQL.                                  |
+| **Entrada**                 | Cadenas SQL (`str`) como `"CREATE TABLE..."`, `"INSERT INTO..."`, `"COPY FROM..."`.                                                                     |
+| **Salida**                  | Lista de objetos `Expression` que representan el AST. Las funciones auxiliares extraen datos del AST según el tipo de sentencia.                         |
+| **Extracción de metadatos** | Las funciones `get_*` utilizan `.find()` y `.find_all()` para recorrer nodos como `Table`, `ColumnDef`, `Literal`, `Identifier`, etc.                    |
+| **Transformación de tipos** | Los tipos de datos SQL se convierten a enums internos (`DataTypeTag`, `DataTypeSize`) definidos por el sistema.                                         |
+| **Soporte para constraints**| Se detectan restricciones como `NOT NULL` y `DEFAULT` al construir los objetos `Column`.                                                                |
+| **Compatibilidad extendida**| El parser reconoce catálogos y esquemas jerárquicos como `ecm.store.employees`, separados por puntos.                                                    |
+| **Aplicaciones inmediatas**| Se usa para procesar sentencias antes de crear estructuras físicas en disco (bases de datos, tablas, índices, inserciones, etc.).                        |
+
+
+### Funcionamiento
+
+1. parser_sql(query) | Parseamos la consulta SQL y devuelve una lista de expresiones 
+2. get_table_name(expr) | Extraemos el nombre de la tabla.
+3. get_table_schema(expr) | Extraemos el nombre del esquema (si existe).
+4. get_table_catalog(expr) | Extraemos el nombre del catálogo o base de datos.
+5. get_columns(expr) | Extraemos una lista de columnas definidas en un CREATE TABLE, y crea objetos Column con su nombre, tipo, tamaño, y restricciones.
+6. get_values(expr) | Extraemos las tuplas de valores en un INSERT INTO.
+7. to_tuple(expr) | Convertimos los valores extraídos en una tupla de Python: (1, 'Juan', 100.0).
+8. get_index_type(expr) | Extraemos el tipo de índice (e.g., btree,AVL,etc) en un CREATE INDEX.
+9. get_column_name(expr) | Extraemos el nombre de la columna sobre la que se crea el índice.
+10. get_copy_info(expr) | Extraemos el catálogo, esquema, tabla y nombre de archivo en una sentencia COPY FROM.
+
+
+## Resultado Experimentales
+
+*Graficos comparativos*
+
+*Discusión y análisis *
+
+## Pruebas de uso y presentación
+
+*Interfaz grafica*
+*creo que es el video*
