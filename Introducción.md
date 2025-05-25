@@ -1,0 +1,5 @@
+El presente proyecto tiene como objetivo diseñar un mini gestor de bases de datos que implemente técnicas eficientes de organización de archivos y estructuras de indexación sobre datos estructurados y multidimensionales. Esto incluye la aplicación de métodos como archivos secuenciales, ISAM, hashing extendible, B+ Trees y R-Trees para mejorar el rendimiento en operaciones básicas como inserción, búsqueda y eliminación.
+
+Como aplicación concreta, se plantea un sistema que permita gestionar registros con atributos tanto tabulares como espaciales, por ejemplo...
+
+Se espera como resultado que el sistema optimice el acceso a memoria secundaria, reduzca el tiempo de ejecución de consultas, y demuestre de forma práctica cómo estas estructuras permiten manejar eficientemente datos con múltiples características en un entorno controlado.
