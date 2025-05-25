@@ -168,3 +168,7 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 #### Search
 #### Delete
 ...
+
+## Explicación parse SQL
+
+Parser_sql está construido sobre la librería sqlglot, una herramienta robusta que permite parsear queries SQL en árboles de sintaxis abstracta (AST). Este parser personalizado permite interpretar y extraer componentes estructurales de sentencias SQL, como el nombre de tablas, columnas, tipos de datos, valores, catálogos, esquemas, índices, etc.
