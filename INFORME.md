@@ -32,23 +32,36 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
 
 ...
 
-### Funciones implementadas
+### **Funciones implementadas**
 
-#### Insert
+#### **Insert(key,data_position)**
 
-1. Se aplica una función hash a la clave y se obtiene su bucket correspondiente.
-2. Si existe espacio en el bucket, se agrega el dato.
-3. Si no hay espacio:
-   - Si `local_depth == global_depth`, se duplica el directorio.
-   - Se dividen los buckets en dos.
-   - Se intenta nuevamente la inserción de forma recursiva.
-4. Si el dato ya existe, se reemplaza.
+1. Lectura del directorio cargando la memoria con read_directory(). Cada entrada apunta a un bucket_id
+2. Se calcula el indice del bucket
+* Se aplica xxh64(key) para obtener un hash de 64 bits.
+* Se toman los primeros bits (más significativos) del hash para obtener el índice del directorio.
 
-#### Search
+3.Obtenemos el bucket
+* Se recupera el bucket_id desde el directorio.
+* Se lee el contenido del bucket desde el archivo, utilizando la profundidad local y registros
+
+4. Inserción
+* Si la clave ya existe, se actualiza el offset.
+* Si hay espacio, se inserta y se reescribe el bucket
+* Si no hay espacio
+* * Se duplica el directorio y se duplica la cantidad de entradas
+* * Luego se divide el bucket
+* * * Se redistribuyen los registros entre dos buckets usando el bit en la posición mas profunda del hash
+* * * Se crea un nuevo bucket_id y se actualiza el header
+* * * Se reescriben ambos buckets con una nueva profundidad
+* * Actualizamos el directorio
+
+ 
+#### **Search**
 
 *falta *
 
-#### Delete
+#### **Delete**
 
 1. Leemos el directorio
 2. Aplicamos funcion hash a la clave para encontrar el bucket_index
