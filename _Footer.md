@@ -1,6 +1,6 @@
 # Caso de Datos Estructurados
 
-## B-Tree
+## B+Tree
 
 ## Hashing
 
