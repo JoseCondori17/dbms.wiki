@@ -11,11 +11,24 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
 
 ### B+Tree
 
-### Hashing
+### Extendible Hashing
 
-Estructura que almacena un archivo binario. Esta técnica es utilizada para manejar archivos de índices dinámicos sin necesidad de reorganizar todo el archivo cuando hay colisiones o desbordes.
+#### Estructura General
 
-### Estructura General
+| Elemento                  | Detalle                                                                                                                                         |
+|--------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Estructura física**    | Archivo binario compuesto por un encabezado, un directorio (arreglo de punteros a buckets) y una secuencia de buckets con datos y metadatos.   |
+| **Organización**         | Índice dinámico que usa hashing para distribuir claves en buckets, con posibilidad de expansión del directorio y división de buckets.           |
+| **Hashing**              | Usa la función `xxh64` para obtener un valor hash de 64 bits por cada clave. Se truncan los bits más significativos según `global_depth`.       |
+| **Buckets**              | Estructuras que contienen registros `(clave, offset)` y un campo `local_depth`. Cada bucket puede almacenar hasta `bucket_size` elementos.      |
+| **Desbordes**            | Cuando un bucket se llena, se divide en dos si es necesario. Si `local_depth == global_depth`, se duplica el directorio.                        |
+| **Expansión dinámica**   | Cuando hay colisiones y ya se alcanzó la profundidad global, se llama a `_expand_directory()`, duplicando el tamaño del directorio.              |
+| **División de buckets**  | `_split_bucket()` separa los registros del bucket en dos listas usando el bit correspondiente del hash (`local_depth`) como criterio.           |
+| **Acceso aleatorio**     | Cada bucket se accede directamente mediante su `bucket_id` usando offsets en el archivo (`seek`) calculados por `_get_bucket_position()`.       |
+| **Empaquetado binario**  | Se usa `struct.pack()` para guardar claves y offsets en formato binario, y se rellenan los registros con `\0` si hay espacio libre.              |
+| **Resistencia a colisiones** | Soporta colisiones mediante duplicación del directorio y distribución de claves entre buckets con diferentes bits hash.                    |
+| **Inicialización**       | El archivo se inicializa con un solo bucket y un directorio de tamaño 1. Se expande y adapta conforme crecen los datos insertados.              |
+
 
 ...
 
@@ -49,7 +62,7 @@ Estructura que almacena un archivo binario. Esta técnica es utilizada para mane
 *Podemos mostrar el codigo*
 
 ### ISAM
-### Estructura General
+#### Estructura General
 
 
 | Elemento                  | Detalle                                                                                                                                     |
