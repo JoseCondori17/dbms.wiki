@@ -49,17 +49,53 @@ Estructura que almacena un archivo binario. Esta técnica es utilizada para mane
 *Podemos mostrar el codigo*
 
 ### ISAM
-#### Estructura General
-Index Sequential Acces Method,organiza los datos en bloques fijos en disco, con varios niveles de indices y bloques hojas que contienen las claves
-#### Insert
+### Estructura General
+
+
+| Elemento                  | Detalle                                                                                                                                     |
+|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| **Estructura física**    | Archivo binario organizado en bloques. Cada bloque tiene una cabecera (`level`, `record_count`, `next_overflow`) y una lista de registros. |
+| **Organización**         | Índice estático multinivel. Puede tener varios niveles de bloques índice y una capa de bloques hoja.                                       |
+| **Tamaño de bloque**     | Fijo: `BLOCK_HEADER_SIZE + (block_factor × record_size)`. Calculado al instanciar la clase.                                                |
+| **Bloques índice**       | Contienen claves y punteros a bloques hijos. Se usan para navegación jerárquica del árbol.                                                  |
+| **Bloques hoja**         | Contienen pares `(clave, offset)` ordenados. Son el destino final de las búsquedas e inserciones.                                           |
+| **Desbordes**            | Cuando un bloque hoja se llena, se encadena un bloque overflow mediante el campo `next_overflow`.                                           |
+| **Comparaciones**        | Las claves se comparan como strings para mantener el orden lexicográfico.                                                                  |
+| **Acceso aleatorio**     | Mediante `seek(pos)` se accede directamente a un bloque, cuya posición se calcula con `_get_block_position(block_id)`.                     |
+| **Empaquetado binario**  | Se usa `struct.pack()` para guardar claves (padded con `\0`) y offsets; permite almacenar todo en binario compacto.                        |
+| **Niveles del índice**   | Determinados por `levels`. Si es 1, solo hay hojas. Si ≥ 2, hay navegación desde raíz hasta hoja.                                           |
+| **Inicialización**       | El archivo se inicializa vacío o se carga desde disco con `_initialize_file()` o `_load_header()` según exista el archivo.                 |
+
+#### Insert (key, data_position)
+Los datos se almacenan en bloques con cabecera (level, record_count, next_overflow) y una lista de registros (clave, offset) empaquetados.
+Se escribe usando struct.pack() y seek() para ubicar el bloque exacto en disco.
+
 1. Se busca el bloque de hoja correcto, usando los niveles como indice
-2. Se intena guardar pero:
+2. Se intenta insertar en bloque hoja:
   - Si existe espacio, se guarda ordenadamente
   - Si no existe espacio, crea un bloque extra (overflow) y lo guarda ahi
 3. Caso en el que nuestros bloque overflow se llene, si siguen creando mas bloques overflow
-#### Search
-#### Delete
-...
+#### Search (key)
+Tener en cuenta que todo se esta leyendo en un archivo binario, ubicado mediante el metodo "seek" y "block_id".
+Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde binario
+1. Se navega por los niveles del indice hasta llegar al bloque hoja
+2. Se busca en el bloque hoja:
+  - Se recorren todos los registros del bloque 
+  - Si encuentran la clave, se retorna la data 
+3. Caso en que no este en el bloque hoja, se procede a buscar en el bloque (overflow):
+   - Leemos sucesivamente los bloques overflow
+   - Si encontramos se retorna la "data_position"
+
+
+
+
+#### Delete (key)
+1. Encontramos el nodo hoja donde deberia estar la clave usando la función _"find_leaf_path"_
+2. Se intenta borrar el bloque hoja:
+* Usando _Delete_from_leaf_block()_, buscamos la clave, la eliminamos con pop() y se reescribe el bloque con los datos restantes
+3. Caso no se encuentre en la cadena hoja, buscamos en la cadena overflow:
+* Usando _Delete_from_leaf_block()_, Navegamos por cada bloque enlazado, si se encuentra la clave elimina y se reescribe ese bloque
+
 
 ### AVL
 #### Insert
