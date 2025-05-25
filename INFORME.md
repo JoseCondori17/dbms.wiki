@@ -49,11 +49,22 @@ Estructura que almacena un archivo binario. Esta técnica es utilizada para mane
 *Podemos mostrar el codigo*
 
 ### ISAM
-
+#### Estructura General
+Index Sequential Acces Method,organiza los datos en bloques fijos en disco, con varios niveles de indices y bloques hojas que contienen las claves
+#### Insert
+1. Se busca el bloque de hoja correcto, usando los niveles como indice
+2. Se intena guardar pero:
+  - Si existe espacio, se guarda ordenadamente
+  - Si no existe espacio, crea un bloque extra (overflow) y lo guarda ahi
+3. Caso en el que nuestros bloque overflow se llene, si siguen creando mas bloques overflow
+#### Search
+#### Delete
 ...
 
 ### AVL
-
+#### Insert
+#### Search
+#### Delete
 ...
 
 ---
@@ -61,5 +72,7 @@ Estructura que almacena un archivo binario. Esta técnica es utilizada para mane
 ## Caso de Datos Multidimensionales
 
 ### R-Tree
-
+#### Insert
+#### Search
+#### Delete
 ...
