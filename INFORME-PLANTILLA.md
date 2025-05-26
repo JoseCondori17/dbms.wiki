@@ -10,14 +10,60 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
 ## Caso de Datos Estructurados
 
 ### B+Tree
-### Estructura General
 
+#### Estructura General
 
-*Creo que faltan estas funciones *
+| Elemento                  | Detalle                                                                                                                                 |
+|--------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| **Estructura física**    | Archivo binario compuesto por nodos organizados jerárquicamente. Cada nodo puede ser interno (índice) o hoja (datos).                 |
+| **Organización**         | Árbol balanceado de orden fijo. Los nodos internos contienen claves y punteros a hijos; las hojas contienen claves y offsets.         |
+| **Tamaño de nodo**       | Fijo. Cada nodo tiene un encabezado (`is_leaf`, `num_keys`, `next_leaf`) seguido de pares clave-puntero (interno) o clave-offset (hoja).|
+| **Nodos hoja**           | Contienen claves y referencias (`offsets`) a datos en disco. Están enlazadas entre sí mediante `next_leaf`.                           |
+| **Nodos internos**       | Contienen claves de separación y punteros a hijos. Se usan para navegar por el árbol hasta las hojas.                                 |
+| **Orden del árbol**      | Determinado por el número máximo de claves por nodo. Se define en la creación.                                                        |
+| **Acceso aleatorio**     | Mediante `seek()` con offsets físicos calculados por la posición del nodo.                                                            |
+| **Empaquetado binario**  | Se usa `struct.pack()` para guardar claves y punteros en binario. La decodificación se realiza con `struct.unpack()`.                 |
+| **Enlaces entre hojas**  | Las hojas están enlazadas para permitir recorrido secuencial eficiente.                                                               |
+| **Inicialización**       | El árbol comienza con un solo nodo hoja. Se transforma dinámicamente en árbol al alcanzar el límite de claves.                        |
 
-### Insert
-### Delete
-### Search
+---
+
+### Funciones implementadas
+
+#### **Insert(key, data_position)**
+
+1. **Navegación hasta hoja**  
+   - Se recorre desde la raíz usando los nodos internos, comparando claves hasta llegar al nodo hoja adecuado.
+2. **Inserción en hoja**  
+   - Si hay espacio en el nodo hoja, se inserta la clave ordenadamente junto con el offset.
+   - Si no hay espacio:
+     - Se divide el nodo hoja en dos (split).
+     - Se redistribuyen las claves entre los dos nodos.
+     - Se actualiza el puntero `next_leaf`.
+     - Se propaga una clave hacia arriba al nodo padre.
+3. **Propagación recursiva**  
+   - Si el nodo padre también está lleno, se repite el proceso de split hacia arriba hasta llegar (posiblemente) a crear una nueva raíz.
+
+#### **Search(key)**
+
+1. **Navegación desde la raíz**  
+   - Se comparan claves en nodos internos para decidir qué hijo visitar.
+2. **Llegada al nodo hoja**  
+   - Se buscan las claves de forma secuencial en el nodo hoja.
+   - Si se encuentra la clave, se retorna el `data_position`.
+   - Si no existe, se retorna `None`.
+
+#### **Delete(key)**
+
+1. **Navegación hacia la hoja correcta**  
+   - Se recorren los nodos internos hasta llegar al nodo hoja correspondiente.
+2. **Eliminación en hoja**  
+   - Si la clave existe, se elimina y se reescribe el nodo.
+   - No se implementa aún redistribución ni fusión de nodos tras eliminación, por simplicidad.
+3. **Resultado**  
+   - Si se elimina correctamente, se retorna el `data_position` eliminado.  
+   - Si la clave no se encuentra, se retorna `False`.
+
 
 ### Extendible Hashing
 
