@@ -200,7 +200,7 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 
 ...
 
-### DELETE (implementación real en el engine)
+### DELETE (implementación en el engine)
 
 1. **Recorrido completo del heap**  
    - Abrimos el `HeapFile` correspondiente a la tabla en modo lectura/escritura.  
