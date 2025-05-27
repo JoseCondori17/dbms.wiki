@@ -218,7 +218,12 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 3. Si la clave es menor, se busca recursivamente en el subarbol izquierdo
 4. Si la clave es mayor, se busca recursivamente en el subarbol derecho
 #### Delete
-...
+1. Se recorre buscando la clave a eliminar mediante orden lexicografíco
+2. Caso en el que el nodo tenga un solo hijo o ningun hijo, se reemplaza con -1
+3. Casao en el que tenga dos hijos, se reemplaza la clave y posicion del sucesor inorder, luego se elimina el sucesor recursivamente
+4. Actualiza la altura del nodo actual 
+5. Calcula el factor de balance y aplicar rotaciones para mantener el balanceado
+6. Retorno el nuevo ID con el subarbol modificado
 
 ---
 
