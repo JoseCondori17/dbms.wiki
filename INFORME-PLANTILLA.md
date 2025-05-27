@@ -186,7 +186,29 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 
 
 ### AVL
+| Elemento                | Detalle                                                                                              |
+|------------------------|-----------------------------------------------------------------------------------------------------|
+| **Encabezado (Header)**        | Archivo comienza con un encabezado de 12 bytes: `root_ptr` (4 bytes), `node_count` (4 bytes), y `max_key_size` (4 bytes). Guarda información básica del árbol AVL almacenado. |
+| **Nodo (Node)**                | Cada nodo tiene tamaño fijo calculado como `max_key_size + 4 * INT_SIZE` (clave + 4 enteros).                            |
+| **Clave (Key)**                | Cadena de texto (string) almacenada en bytes con longitud máxima `max_key_size`. Si la clave es menor, se rellena con `\x00`.              |
+| **Punteros (Pointers)**        | Tres enteros de 4 bytes cada uno: `left` (ID del hijo izquierdo), `right` (ID del hijo derecho), `height` (altura del nodo para balance).      |
+| **Posición (Pos)**             | Entero de 4 bytes adicional que almacena un valor asociado (por ejemplo, posición en archivo heap).                          |
+| **Tamaño de nodo (node_size)** | Suma de la longitud máxima de la clave más los 4 enteros (4 bytes * 4 = 16 bytes). Total en bytes: `max_key_size + 16`.                    |
+| **Dirección nodo (Offset)**    | El offset de cada nodo se calcula como: `HEADER_SIZE + node_id * node_size`, para lectura y escritura aleatoria en archivo.             |
+| **Empaquetado (Packing)**      | Se usa `struct.pack` para convertir clave y enteros en bytes y guardarlos de forma binaria.                                         |
+| **Desempaquetado (Unpacking)** | Se extraen bytes y se convierten a los tipos originales (string, enteros) al leer un nodo.                                           |
+
 #### Insert
+1. Verificamos la longitud de la clave (key) para que no exceda el maximo
+2. Verificamos si el árbol esta vació
+* Se crea un nodo raiz con la nueva clave y posicion asociada 
+* Se guarda el encabezado actualizado
+3. Caso que no este vacio
+* Usando el metodo recursivo
+* * Recorrer el árbol e insertar si es necesario 
+* * Rebalancear en caso alguna subestructura quedara desbalanceada 
+4. Se actualiza el puntero raiz
+5. Se guarda el encabezado en el archivo
 #### Search
 #### Delete
 ...
