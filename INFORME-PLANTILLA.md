@@ -53,16 +53,6 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
    - Si se encuentra la clave, se retorna el `data_position`.
    - Si no existe, se retorna `None`.
 
-#### **Delete(key)**
-
-1. **Navegación hacia la hoja correcta**  
-   - Se recorren los nodos internos hasta llegar al nodo hoja correspondiente.
-2. **Eliminación en hoja**  
-   - Si la clave existe, se elimina y se reescribe el nodo.
-   - No se implementa aún redistribución ni fusión de nodos tras eliminación, por simplicidad.
-3. **Resultado**  
-   - Si se elimina correctamente, se retorna el `data_position` eliminado.  
-   - Si la clave no se encuentra, se retorna `False`.
 
 
 ### Extendible Hashing
@@ -123,17 +113,6 @@ Se espera como resultado que el sistema optimice el acceso a memoria secundaria,
 * Si se encuentra, se retorna su data_position.
 * Si no existe, retorna None.
 
-#### **Delete (key) **
-
-1. Leemos el directorio
-2. Aplicamos funcion hash a la clave para encontrar el bucket_index
-3. Obtenemos el Bucket_id
-4. Leemos el bucket con la lista de registros 
-5. Procedemos a recorrer los registros:
-* Si encontramos la clave, la eliminamos con pop(i)
-* Procedemos a sobreescribir el bucket con los registros restantes. (Usando la función write_bucket)
-* Se retorna el data_position eliminado
-6. Caso no se encuentre la llave solo se retorna un "False"
 
 
 ### ISAM
@@ -177,12 +156,6 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 
 
 
-#### Delete (key)
-1. Encontramos el nodo hoja donde deberia estar la clave usando la función _"find_leaf_path"_
-2. Se intenta borrar el bloque hoja:
-* Usando _Delete_from_leaf_block()_, buscamos la clave, la eliminamos con pop() y se reescribe el bloque con los datos restantes
-3. Caso no se encuentre en la cadena hoja, buscamos en la cadena overflow:
-* Usando _Delete_from_leaf_block()_, Navegamos por cada bloque enlazado, si se encuentra la clave elimina y se reescribe ese bloque
 
 
 ### AVL
@@ -217,14 +190,6 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 2. Si la clave del nodo es igual, se retorna la posición
 3. Si la clave es menor, se busca recursivamente en el subarbol izquierdo
 4. Si la clave es mayor, se busca recursivamente en el subarbol derecho
-#### Delete
-1. Se recorre buscando la clave a eliminar mediante orden lexicografíco
-2. Caso en el que el nodo tenga un solo hijo o ningun hijo, se reemplaza con -1
-3. Casao en el que tenga dos hijos, se reemplaza la clave y posicion del sucesor inorder, luego se elimina el sucesor recursivamente
-4. Actualiza la altura del nodo actual 
-5. Calcula el factor de balance y aplicar rotaciones para mantener el balanceado
-6. Retorno el nuevo ID con el subarbol modificado
-
 ---
 
 ## Caso de Datos Multidimensionales
@@ -232,8 +197,31 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 ### R-Tree
 #### Insert
 #### Search
-#### Delete
+
 ...
+
+### DELETE (implementación real en el engine)
+
+1. **Recorrido completo del heap**  
+   - Abrimos el `HeapFile` correspondiente a la tabla en modo lectura/escritura.  
+   - Recorremos `rid` desde `0` hasta el final del fichero:
+     - Leemos `(row, active) = heap.read_record(rid)`.  
+     - Si `active` es `True` y `row[col_pos] == valor_a_borrar`:
+       1. Llamamos a `heap.delete(rid)` para marcar `is_active=False` en disco.  
+       2. Incrementamos el contador de borrados.  
+       3. Para cada índice instanciado en `callbacks_index`, invocamos `idx_obj.delete(key)` para mantenerlos sincronizados.
+
+2. **Devolución de resultado**  
+   - Al terminar el recorrido, retornamos la cadena:
+     ```
+     "{deleted_count} rows deleted"
+     ```
+   - Gracias a la marca `is_active=False`, si volvemos a ejecutar el mismo `DELETE`, no volverá a contar registros ya borrados.
+
+---
+
+> **Nota:** Aunque cada estructura de índice (B+Tree, Hashing, ISAM, R-Tree) implementa su propio método interno de `delete`, el engine **no** lo usa directamente para localizar registros, sino sólo para actualizar la entrada correspondiente **después** de marcar el registro en el heap.
+
 
 ## Explicación parse SQL
 
