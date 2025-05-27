@@ -186,6 +186,8 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 
 
 ### AVL
+
+
 | Elemento                | Detalle                                                                                              |
 |------------------------|-----------------------------------------------------------------------------------------------------|
 | **Encabezado (Header)**        | Archivo comienza con un encabezado de 12 bytes: `root_ptr` (4 bytes), `node_count` (4 bytes), y `max_key_size` (4 bytes). Guarda información básica del árbol AVL almacenado. |
@@ -199,6 +201,7 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 | **Desempaquetado (Unpacking)** | Se extraen bytes y se convierten a los tipos originales (string, enteros) al leer un nodo.                                           |
 
 #### Insert
+
 1. Verificamos la longitud de la clave (key) para que no exceda el maximo
 2. Verificamos si el árbol esta vació
 * Se crea un nodo raiz con la nueva clave y posicion asociada 
@@ -206,10 +209,14 @@ Ademas de utilizar "struct_unpack()" para lograr decodificar los datos desde bin
 3. Caso que no este vacio
 * Usando el metodo recursivo
 * * Recorrer el árbol e insertar si es necesario 
-* * Rebalancear en caso alguna subestructura quedara desbalanceada 
+* * Rebalancear en caso alguna subestructura quedara desbalanceada (rotacion izquierda,derecha, doble izquierda-derecha)
 4. Se actualiza el puntero raiz
 5. Se guarda el encabezado en el archivo
 #### Search
+1. Se carga el nodo desde el archivo, obtiene la clave almacenada, punteros a hijos, altura y posición asociada
+2. Si la clave del nodo es igual, se retorna la posición
+3. Si la clave es menor, se busca recursivamente en el subarbol izquierdo
+4. Si la clave es mayor, se busca recursivamente en el subarbol derecho
 #### Delete
 ...
 
