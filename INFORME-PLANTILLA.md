@@ -255,6 +255,34 @@ Parser_sql está construido sobre la librería sqlglot, una herramienta robusta 
 9. get_column_name(expr) | Extraemos el nombre de la columna sobre la que se crea el índice.
 10. get_copy_info(expr) | Extraemos el catálogo, esquema, tabla y nombre de archivo en una sentencia COPY FROM.
 
+### Análisis comparativo Teórico de Técnicas Implementadas  
+## 1. Inserción
+
+|       Técnica      |                   Acceso a Disco                                                 |
+|--------------------|-------------------------------------------------------------------------------|
+| B+Tree             | Lectura y escritura de nodos desde la raíz hasta hoja (~O(log n) bloques).   |
+| Extendible Hashing | Lectura y escritura de bucket correspondiente, posible expansión del directorio. |
+| ISAM               | Escritura en bloque hoja o bloque overflow si está lleno.                    |
+| AVL File           | Recorrido desde raíz hasta hoja (~O(log n)) con lectura y escritura de nodos. |
+
+## 2. Búsqueda
+
+|       Técnica      |                   Acceso a Disco                                                  |
+|--------------------|-------------------------------------------------------------------------------|
+| B+Tree             | Lectura desde raíz a hoja, en promedio ~O(log n) bloques.                   |
+| Extendible Hashing | Lectura de directorio + lectura de bucket correspondiente, acceso directo.    |
+| ISAM               | Navegación jerárquica por niveles + búsqueda secuencial en bloque hoja y overflow. |
+| AVL File           | Recorrido desde raíz, lectura de nodos en disco, ~O(log n) accesos.          |
+
+## 3. Eliminación
+
+|      Técnica       |                   Acceso a Disco                                              |
+|--------------------|-------------------------------------------------------------------------------|
+| B+Tree             | Búsqueda del nodo, actualización y posibles merges/redistribuciones.        |
+| Extendible Hashing | Localización del bucket y eliminación directa, posible actualización de directorio. |
+| ISAM               | Eliminaciones físicas no soportadas, registros marcados como inválidos.      |
+| AVL File           | Recorrido y eliminación del nodo, seguido de rebalanceo mediante rotaciones. |
+
 
 ## Resultado Experimentales
 
