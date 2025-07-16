@@ -4,6 +4,8 @@
 **Fecha de entrega:** 15/07/2025  
 ---
 
+## PPT "https://docs.google.com/presentation/d/1OsQmAyBRGAWwNV14Xm-uYTq9xBpm6YdePHYKQV5DUFg/edit?usp=sharing"
+
 ## 1. Introducción
 
 ### Dominio de Datos
