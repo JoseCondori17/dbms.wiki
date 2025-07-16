@@ -232,22 +232,84 @@ class InvertedAudioIndex:
         return heapq.nlargest(k, similarities, key=lambda x: x[1])
 ```
 
-### 3.4 Análisis de la Maldición de la Dimensionalidad
+## 3.4 Análisis de Rendimiento - Búsqueda Multimedia
 
-#### Estrategias de Mitigación
-1. **PCA (Principal Component Analysis)**: Reducción a 80% de varianza
-2. **Hashing**: Proyección aleatoria a 256 dimensiones
-3. **Selección de características**: Top-k MFCC más discriminativos
+### Resultados Experimentales
 
-#### Resultados Comparativos
-| Método | Tiempo (ms) | Precisión@10 | Dimensionalidad |
-|:------:|:-----------:|:------------:|:---------------:|
-| KNN Secuencial | 130 | 80% | 52 |
-| Invertido Original | 68 | 78% | 52 |
-| Invertido + PCA | 48 | 77% | 32 |
-| Invertido + Hash | 42 | 74% | 256 |
+#### Configuración del Benchmark
+- **Vectores**: MFCC de 52 dimensiones
+- **K-Means**: 128 clusters para índice invertido  
+- **K**: 8 resultados por consulta
+- **Similitud**: Coseno
+- **Hardware**: Mediciones en tiempo real
 
+#### Comparación de Algoritmos
+| N (documentos) | KNN-Secuencial | KNN-Indexado | PostgreSQL | Mejor |
+|:--------------:|:--------------:|:------------:|:----------:|:-----:|
+| 1,000          | **12.12ms**    | 548.45ms     | 54.57ms    | Secuencial |
+| 2,000          | **25.00ms**    | 709.56ms     | 110.42ms   | Secuencial |
+| 4,000          | **59.13ms**    | 1,023.41ms   | 197.69ms   | Secuencial |
+| 8,000          | **106.94ms**   | 2,086.76ms   | 377.92ms   | Secuencial |
+| 16,000         | **212.79ms**   | 4,739.05ms   | 763.99ms   | Secuencial |
+| 32,000         | **401.20ms**   | 12,122.23ms  | 1,468.50ms | Secuencial |
+| 64,000         | **808.80ms**   | 37,969.68ms  | 2,918.42ms | Secuencial |
+
+#### Análisis de Escalabilidad
+
+**KNN Secuencial:**
+- ✅ Mejor rendimiento absoluto
+- ✅ Escalabilidad lineal predecible: O(n)
+- ✅ Simplicidad de implementación
+- ❌ No escalable para datasets masivos
+
+**KNN Indexado:**
+- ❌ Overhead significativo del clustering
+- ❌ Rendimiento 45x peor que secuencial
+- ❌ Escalabilidad deteriorada por fragmentación
+- ⚠️ Potencial con optimizaciones (menos clusters, índice persistente)
+
+**PostgreSQL (sin pgVector):**
+- ✅ Mejor compromiso escalabilidad/rendimiento
+- ✅ Aprovecha optimizaciones del DBMS
+- ✅ Crecimiento sublineal
+- ⚠️ Mejorable con extensión pgVector
+
+### Conclusiones del Benchmark
+
+1. **Para datasets pequeños** (< 10,000): KNN Secuencial es óptimo
+2. **Para datasets medianos** (10,000-100,000): PostgreSQL ofrece mejor escalabilidad
+3. **Para datasets grandes** (> 100,000): Se requieren optimizaciones adicionales
+
+### Lecciones Aprendidas
+
+- **La simplicidad a menudo vence a la complejidad** en datasets moderados
+- **El overhead de indexación** puede superar los beneficios si no se implementa correctamente
+- **PostgreSQL** demuestra la efectividad de motores de BD optimizados
+- **La medición empírica** es crucial para validar supuestos teóricos
+
+### Trabajo Futuro
+
+1. **Optimización del índice invertido**: Menos clusters, índice persistente
+2. **Implementación de pgVector**: Para comparación con índices especializados
+3. **Evaluación en datasets reales**: Más allá de datos sintéticos
+4. **Métricas de calidad**: Precision@K, Recall@K además del tiempo
 ---
+
+================================================================================
+📊 COMPARACIÓN MULTIMEDIA - BÚSQUEDA VECTORIAL:
+================================================================================
+       N |  KNN-Secuencial |    KNN-Indexado |  KNN-PostgreSQL
+--------------------------------------------------------------------------------
+  1000   |         12.12   |        548.45   |         54.57
+  2000   |         25.00   |        709.56   |        110.42
+  4000   |         59.13   |      1,023.41   |        197.69
+  8000   |        106.94   |      2,086.76   |        377.92
+ 16000   |        212.79   |      4,739.05   |        763.99
+ 32000   |        401.20   |     12,122.23   |      1,468.50
+ 64000   |        808.80   |     37,969.68   |      2,918.42
+================================================================================
+<img width="973" height="419" alt="image" src="https://github.com/user-attachments/assets/cffb32c4-0a6f-43c3-b261-eeec0039ca3a" />
+
 
 ## 4. Frontend (4 puntos)
 
