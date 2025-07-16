@@ -67,6 +67,13 @@ En esta segunda entrega presentamos **Mapeando el Caos**, un gestor de informaci
    - Discusión crítica:  
      - Trade-offs velocidad vs. precisión en búsquedas puramente textuales, puramente acústicas y mixtas.  
      - Estrategias de optimización propuestas: caching de MFCC, precomputar normas, y shard acústico por BPM.
+Tabla comparativa entre MyIndex y PostgresSQL
+<img width="495" height="224" alt="image" src="https://github.com/user-attachments/assets/a663afbe-e6c8-47a6-80b6-d8b5ab74d4bb" />
+<img width="791" height="914" alt="proyecto captura 1" src="https://github.com/user-attachments/assets/a2155b0d-da8e-436f-82e4-42923c4ed443" />
+
+(query ejecutada con un tamaño de datos de 230mil)
+<img width="791" height="914" alt="proyecto captura 1" src="https://github.com/user-attachments/assets/8d256c12-9d35-4bff-b4c9-efa13db18de1" />
+
 
 ---
 
