@@ -57,6 +57,7 @@ En esta segunda entrega presentamos **Mapeando el Caos**, un gestor de informaci
 - **Manual de usuario** en `docs/manual.md` con capturas de cada flujo.
 
 ---
+<img width="495" height="224" alt="image" src="https://github.com/user-attachments/assets/ad06c307-bb2e-4fd1-9f1c-fdbfaab4e18d" />
 
 ## 5. Experimentación (2 p)  
 1. **Benchmarks** (`benchmark/`):  
