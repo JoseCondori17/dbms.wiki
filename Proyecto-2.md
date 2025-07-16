@@ -295,19 +295,7 @@ class InvertedAudioIndex:
 4. **Métricas de calidad**: Precision@K, Recall@K además del tiempo
 ---
 
-================================================================================
-📊 COMPARACIÓN MULTIMEDIA - BÚSQUEDA VECTORIAL:
-================================================================================
-       N |  KNN-Secuencial |    KNN-Indexado |  KNN-PostgreSQL
---------------------------------------------------------------------------------
-  1000   |         12.12   |        548.45   |         54.57
-  2000   |         25.00   |        709.56   |        110.42
-  4000   |         59.13   |      1,023.41   |        197.69
-  8000   |        106.94   |      2,086.76   |        377.92
- 16000   |        212.79   |      4,739.05   |        763.99
- 32000   |        401.20   |     12,122.23   |      1,468.50
- 64000   |        808.80   |     37,969.68   |      2,918.42
-================================================================================
+<img width="511" height="265" alt="image" src="https://github.com/user-attachments/assets/387c838c-2a2a-4c5d-8a38-0dc55357180e" />
 <img width="973" height="419" alt="image" src="https://github.com/user-attachments/assets/cffb32c4-0a6f-43c3-b261-eeec0039ca3a" />
 
 
