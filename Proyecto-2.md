@@ -69,7 +69,7 @@ En esta segunda entrega presentamos **Mapeando el Caos**, un gestor de informaci
      - Estrategias de optimización propuestas: caching de MFCC, precomputar normas, y shard acústico por BPM.
 Tabla comparativa entre MyIndex y PostgresSQL
 <img width="495" height="224" alt="image" src="https://github.com/user-attachments/assets/a663afbe-e6c8-47a6-80b6-d8b5ab74d4bb" />
-<img width="791" height="914" alt="proyecto captura 1" src="https://github.com/user-attachments/assets/a2155b0d-da8e-436f-82e4-42923c4ed443" />
+<img width="4464" height="1749" alt="image" src="https://github.com/user-attachments/assets/0db4d985-f4fb-4651-9cd4-97c746b6de83" />
 
 (query ejecutada con un tamaño de datos de 230mil)
 <img width="791" height="914" alt="proyecto captura 1" src="https://github.com/user-attachments/assets/8d256c12-9d35-4bff-b4c9-efa13db18de1" />
